@@ -1,8 +1,11 @@
 cask "sklad" do
-  version "0.1.2"
-  sha256 "83081ba2784558e8e80f09e7b29c77de3fc63f54390a4c27286424404f213b97"
+  arch arm: "aarch64", intel: "x64"
 
-  url "https://github.com/Rench321/sklad/releases/download/v0.1.2/Sklad_0.1.2_aarch64.dmg"
+  version "0.2.0"
+  sha256 arm:   "3f1a8bf3df06a1263dd360a33d34a6160294966b818030773b04caa173e0a0be",
+         intel: "0fcb1bec65c38954dfdb9eac2759a275ad3df4d3a63a96cc93f46605c298ed07"
+
+  url "https://github.com/Rench321/sklad/releases/download/v#{version}/Sklad_#{version}_#{arch}.dmg"
   name "Sklad"
   desc "Tray Snippet Manager"
   homepage "https://github.com/Rench321/sklad"
