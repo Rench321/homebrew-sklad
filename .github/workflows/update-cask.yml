@@ -1,0 +1,73 @@
+name: Update Cask
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'New Sklad version (e.g., 0.2.1)'
+        required: true
+        type: string
+
+jobs:
+  update-cask:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Needed to push the commit
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Calculate Hashes
+        id: hashes
+        run: |
+          VERSION="${{ inputs.version }}"
+          # Strip 'v' if user accidentally included it
+          VERSION="${VERSION#v}"
+          
+          ARM_URL="https://github.com/Rench321/sklad/releases/download/v${VERSION}/Sklad_${VERSION}_aarch64.dmg"
+          INTEL_URL="https://github.com/Rench321/sklad/releases/download/v${VERSION}/Sklad_${VERSION}_x64.dmg"
+          
+          # Download files
+          echo "Downloading $ARM_URL"
+          curl -sL -o arm.dmg "$ARM_URL"
+          echo "Downloading $INTEL_URL"
+          curl -sL -o intel.dmg "$INTEL_URL"
+          
+          # Calculate SHA256 (handling linux output format)
+          ARM_SHA=$(sha256sum arm.dmg | awk '{ print $1 }')
+          INTEL_SHA=$(sha256sum intel.dmg | awk '{ print $1 }')
+          
+          echo "arm_sha=$ARM_SHA" >> "$GITHUB_OUTPUT"
+          echo "intel_sha=$INTEL_SHA" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Update Cask File
+        run: |
+          VERSION="${{ steps.hashes.outputs.version }}"
+          ARM_SHA="${{ steps.hashes.outputs.arm_sha }}"
+          INTEL_SHA="${{ steps.hashes.outputs.intel_sha }}"
+          
+          CASK_FILE="Casks/sklad.rb"
+          
+          # Update version string using sed
+          echo "Updating version to $VERSION"
+          sed -i "s/version \".*\"/version \"$VERSION\"/" "$CASK_FILE"
+          
+          # Update arm hash
+          echo "Updating arm hash to $ARM_SHA"
+          sed -i "s/arm: *\"[a-f0-9a-fA-F]*\"/arm:   \"$ARM_SHA\"/" "$CASK_FILE"
+          
+          # Update intel hash
+          echo "Updating intel hash to $INTEL_SHA"
+          sed -i "s/intel: *\"[a-f0-9a-fA-F]*\"/intel: \"$INTEL_SHA\"/" "$CASK_FILE"
+
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/sklad.rb
+          # Only commit if there are changes
+          if git diff --staged --quiet; then
+            echo "No changes to commit (hashes and version might already match)."
+          else
+            git commit -m "Update Sklad Cask to v${{ steps.hashes.outputs.version }}"
+            git push
+          fi
