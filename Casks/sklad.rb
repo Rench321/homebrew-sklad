@@ -1,9 +1,9 @@
 cask "sklad" do
   arch arm: "aarch64", intel: "x64"
 
-  version "0.2.1"
-  sha256 arm:   "5731d502b1e81f2a81bf6b760d21e1ac20ebe7d872f1b5a0169deb727c98b684",
-         intel: "990cc5dfed6b2a0fe06f7009c413b37df6138f5ceef159f1419fcfbccbfe8e14"
+  version "0.2.2"
+  sha256 arm:   "4a52361d55f267cb4a165eacb20385698c2dc9800c1114e7bd1feaaec6a8f8a8",
+         intel: "25466eaa84874f23039623b8fd92111f8da9c9bbb37941d5f371e5ab7e860b64"
 
   url "https://github.com/Rench321/sklad/releases/download/v#{version}/Sklad_#{version}_#{arch}.dmg"
   name "Sklad"
